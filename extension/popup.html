@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebMemory</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <div class="brand">
+          <div class="logo-box">
+            <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+              <path d="M16 20 L25 44 L32 28 L39 44 L48 20" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="16" cy="20" r="4" fill="#a78bfa"/>
+              <circle cx="48" cy="20" r="4" fill="#38bdf8"/>
+              <circle cx="32" cy="28" r="3.5" fill="#fff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Web<span>Memory</span></div>
+            <div class="brand-sub">Personal Knowledge Map</div>
+          </div>
+        </div>
+        <div class="status-pill" id="statusPill" title="Backend connection status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Checking...</span>
+        </div>
+      </header>
+
+      <!-- Login / Connect View -->
+      <section id="authView" class="panel hidden">
+        <h2 class="section-title">Connect to WebMemory</h2>
+        <p class="hint">Sign in to your local WebMemory backend or paste a session token from Settings.</p>
+
+        <div class="field">
+          <label for="apiBaseInput">Backend URL</label>
+          <input id="apiBaseInput" type="url" value="http://localhost:4000" placeholder="http://localhost:4000" />
+        </div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <input id="emailInput" type="email" placeholder="demo@webmemory.app" required />
+          </div>
+          <div class="field">
+            <label for="passwordInput">Password</label>
+            <input id="passwordInput" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" id="loginBtn" class="btn btn-primary full">Sign In & Connect</button>
+        </form>
+
+        <div class="divider"><span>OR</span></div>
+
+        <div class="field">
+          <label for="tokenInput">Paste Session Token</label>
+          <div class="row">
+            <input id="tokenInput" type="password" placeholder="JWT token from Settings" />
+            <button type="button" id="saveTokenBtn" class="btn btn-secondary">Connect</button>
+          </div>
+        </div>
+
+        <div id="authMsg" class="message hidden"></div>
+      </section>
+
+      <!-- Save Resource View -->
+      <section id="saveView" class="panel hidden">
+        <div class="user-bar">
+          <span id="userLabel" class="user-label">Signed in</span>
+          <button type="button" id="logoutBtn" class="link-btn">Disconnect</button>
+        </div>
+
+        <div class="page-preview">
+          <img id="pageFavicon" class="favicon hidden" alt="" />
+          <div class="page-meta">
+            <div id="pageTitlePreview" class="page-title">Loading current tab...</div>
+            <div id="pageDomainPreview" class="page-domain">—</div>
+          </div>
+        </div>
+
+        <form id="saveForm">
+          <div class="field">
+            <label for="titleInput">Title</label>
+            <input id="titleInput" type="text" required placeholder="Page title" />
+          </div>
+
+          <div class="field">
+            <label for="urlInput">URL</label>
+            <input id="urlInput" type="url" required placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label for="descInput">Description</label>
+            <textarea id="descInput" rows="2" placeholder="Captured page description..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="collectionSelect">Collection</label>
+              <select id="collectionSelect">
+                <option value="">No collection</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="typeSelect">Type</label>
+              <select id="typeSelect">
+                <option value="website">Website</option>
+                <option value="article">Article</option>
+                <option value="video">Video</option>
+                <option value="documentation">Documentation</option>
+                <option value="research">Research</option>
+                <option value="learning">Learning</option>
+                <option value="reference">Reference</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tagsInput">Tags (comma separated)</label>
+            <input id="tagsInput" type="text" placeholder="react, research, tutorial" />
+          </div>
+
+          <div class="field">
+            <label for="notesInput">Quick Note</label>
+            <textarea id="notesInput" rows="2" placeholder="Why are you saving this page?"></textarea>
+          </div>
+
+          <button type="submit" id="saveBtn" class="btn btn-primary full">Save to WebMemory</button>
+        </form>
+
+        <div id="saveMsg" class="message hidden"></div>
+
+        <div class="footer-links">
+          <a id="openAppLink" href="http://localhost:5173/dashboard" target="_blank" rel="noopener">Open WebMemory Dashboard →</a>
+        </div>
+      </section>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

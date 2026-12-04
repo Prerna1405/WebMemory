@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  bio          String?  @default("")
+  avatarColor  String   @default("#8b5cf6")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resources     Resource[]
+  collections   Collection[]
+  tags          Tag[]
+  notes         Note[]
+  relationships ResourceRelationship[]
+  noteLinks     NoteLink[]
+  activities    Activity[]
+  searchHistory SearchHistory[]
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  icon        String   @default("Folder")
+  color       String   @default("#8b5cf6")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resources Resource[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Resource {
+  id            String    @id @default(cuid())
+  userId        String
+  collectionId  String?
+  url           String
+  normalizedUrl String
+  title         String
+  domain        String
+  description   String    @default("")
+  favicon       String?
+  thumbnail     String?
+  resourceType  String    @default("website") // website | article | video | documentation | research | learning | reference
+  category      String    @default("General")
+  personalNotes String    @default("")
+  highlights    String    @default("") // JSON array of strings
+  keyTakeaways  String    @default("")
+  importance    Int       @default(3) // 1 to 5
+  isArchived    Boolean   @default(false)
+  visitCount    Int       @default(0)
+  savedAt       DateTime  @default(now())
+  lastVisitedAt DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection?   @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  tags       ResourceTag[]
+  notes      Note[]
+
+  sourceRelationships ResourceRelationship[] @relation("SourceResource")
+  targetRelationships ResourceRelationship[] @relation("TargetResource")
+
+  @@unique([userId, normalizedUrl])
+  @@index([userId, savedAt])
+  @@index([userId, category])
+  @@index([userId, domain])
+  @@index([userId, isArchived])
+  @@index([userId, lastVisitedAt])
+  @@index([collectionId])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String   @default("#6366f1")
+  createdAt DateTime @default(now())
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resources ResourceTag[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model ResourceTag {
+  id         String @id @default(cuid())
+  resourceId String
+  tagId      String
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, tagId])
+  @@index([tagId])
+}
+
+model Note {
+  id         String   @id @default(cuid())
+  userId     String
+  resourceId String?
+  title      String
+  content    String   @default("")
+  highlights String   @default("") // JSON array of highlight strings
+  keyPoints  String   @default("")
+  tags       String   @default("") // Comma-separated or JSON array of tags for standalone notes
+  isPinned   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+
+  sourceLinks NoteLink[] @relation("SourceNote")
+  targetLinks NoteLink[] @relation("TargetNote")
+
+  @@index([userId, updatedAt])
+  @@index([resourceId])
+}
+
+model NoteLink {
+  id           String   @id @default(cuid())
+  userId       String
+  sourceNoteId String
+  targetNoteId String
+  label        String   @default("related")
+  createdAt    DateTime @default(now())
+
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceNote Note @relation("SourceNote", fields: [sourceNoteId], references: [id], onDelete: Cascade)
+  targetNote Note @relation("TargetNote", fields: [targetNoteId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceNoteId, targetNoteId])
+  @@index([userId])
+}
+
+model ResourceRelationship {
+  id               String   @id @default(cuid())
+  userId           String
+  sourceResourceId String
+  targetResourceId String
+  relationshipType String   @default("related") // related | prerequisite | follow-up | supports | contradicts | reference | inspired-by
+  note             String   @default("")
+  createdAt        DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceResource Resource @relation("SourceResource", fields: [sourceResourceId], references: [id], onDelete: Cascade)
+  targetResource Resource @relation("TargetResource", fields: [targetResourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceResourceId, targetResourceId])
+  @@index([userId])
+  @@index([sourceResourceId])
+  @@index([targetResourceId])
+}
+
+model Activity {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String   // resource_saved | resource_updated | resource_archived | resource_restored | resource_deleted | resource_visited | note_created | note_updated | collection_created | collection_updated | collection_deleted | relationship_added | relationship_removed | import_completed | export_completed
+  entityType String   // resource | note | collection | relationship | system
+  entityId   String?
+  title      String
+  details    String   @default("")
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, type])
+}
+
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  filters   String   @default("{}")
+  resultCnt Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

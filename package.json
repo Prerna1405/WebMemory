@@ -1,0 +1,15 @@
+{
+  "name": "webmemory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebMemory — Personal internet memory and visual knowledge graph platform",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "db:setup": "npm run db:generate --prefix backend && npm run db:push --prefix backend && npm run db:fts --prefix backend && npm run db:seed --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "test": "npm test --prefix backend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend"
+  }
+}
